@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b42">
+  <meta name="description" content="Explore how a one-layer Transformer and a stateful environment solve Sudoku. Replay real model decisions, attention, candidate updates, singleton fills, and backtracking.">
+  <title>Inside the search · A tiny Transformer solves Sudoku</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="demo-embed.css">
+  <script type="module" src="demo-embed.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#demo">Skip to the interactive demo</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Sudoku: inside the search, home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Sudoku<span class="brand-divider">/</span><span class="brand-sub">inside the search</span></span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-main">
+        <p class="eyebrow">An interactive companion to our paper</p>
+        <h1 id="page-title">Watch a tiny Transformer<br class="desktop-break"> solve Sudoku.</h1>
+        <p class="research-question">Can a small learned model guide a long search?</p>
+        <p class="intro-copy">A Transformer is a neural network that learns from examples. We train ours on easy Sudoku puzzles, then pair it with a program called the <strong>environment</strong>. Our paper studies how they solve harder puzzles through longer searches, and how the model makes its choices.</p>
+        <div class="model-spec"><span title="One processing layer in the neural network"><strong>1</strong> layer</span><span title="One attention head that combines information from the puzzle cells"><strong>1</strong> attention head</span><span title="871,168 parameters, the numerical weights learned during training"><strong>0.87M</strong> learned weights</span></div>
+        <a class="jump-demo" href="#demo">Explore the demo</a>
+      </div>
+      <div class="intro-aside"><details class="guide" open><summary>Sudoku in a few sentences <span class="summary-plus" aria-hidden="true">+</span></summary><div class="guide-content"><p><strong>The goal.</strong> Fill the 9×9 grid so every row, column, and outlined 3×3 box contains 1–9 exactly once. The starting digits, called <em>clues</em>, stay fixed.</p><p><strong>Candidates.</strong> Small digits are choices not yet ruled out in an empty cell. One remaining candidate is a <em>singleton</em>, which the environment fills automatically.</p><p><strong>Backtracking.</strong> A choice can fail later. <em>REVERT</em> asks the environment to undo the latest model placement and its consequences, then rule out that failed choice.</p></div></details></div>
+    </section>
+
+    <section class="interaction-guide" aria-labelledby="interaction-title">
+      <div class="interaction-heading"><h2 id="interaction-title">One decision, then an updated puzzle.</h2><p>Each updated state becomes the model’s next input.</p></div>
+      <div class="interaction-steps">
+        <div><span class="explanation-label">Current state</span><h3>Read the grid and candidates</h3><p>The model receives a fresh view of the puzzle at every decision.</p></div>
+        <div><span class="explanation-label model-text">Learned model</span><h3>Choose a cell and digit, or REVERT</h3><p>The Transformer selects one action from what it learned during training.</p></div>
+        <div><span class="explanation-label environment-text">Environment program</span><h3>Apply the action and update the state</h3><p>The program updates candidates, fills singletons, and saves or restores earlier states.</p></div>
+      </div>
+    </section>
+
+    <section id="demo" class="demo" aria-label="Interactive Sudoku model replay">
+      <p class="start-here"><strong>Start with “Quick walkthrough.”</strong> Press <strong>Play solve</strong> to watch four model decisions. Then try the backtracking example to see how a failed choice is undone.</p>
+      <div class="puzzle-heading"><div><span class="eyebrow">Choose a recorded solve</span><div id="puzzle-tabs" class="puzzle-tabs" role="group" aria-label="Example puzzle"></div></div><span class="recorded-badge"><span aria-hidden="true"></span>Actual model runs</span></div>
+      <div class="puzzle-metadata"><span id="puzzle-difficulty" class="difficulty-badge" title="The paper’s difficulty band. The action count describes this particular model run.">Difficulty: —</span><p id="puzzle-description" class="puzzle-description">Loading verified model trajectories…</p></div>
+      <div id="error" class="error-banner" role="alert" hidden><strong>We couldn’t load this replay.</strong><span id="error-message"></span><button id="retry" type="button">Try again</button></div>
+
+      <div class="playback-toolbar" aria-label="Playback controls">
+        <div class="transport">
+          <button id="reset" class="icon-button" type="button" title="Return to the first decision" aria-label="Reset replay" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a8 8 0 1 1-1 7M5 3v5h5"/></svg></button>
+          <button id="previous" class="update-button" type="button" title="Show the previous recorded update (left arrow key)" aria-label="Previous update" disabled>Previous update</button>
+          <button id="play" class="play-button" type="button" disabled><svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg><span id="play-label">Play solve</span></button>
+          <button id="next" class="update-button primary-update" type="button" title="Show one recorded update (right arrow key)" aria-label="Next update" disabled>Next update</button>
+        </div>
+        <button id="next-action" class="text-button action-skip" type="button" title="Skip the remaining updates for this action" disabled>Next model action</button>
+        <div class="phase-indicator" aria-label="Current phase"><span data-phase="observe" class="active">Observe</span><i aria-hidden="true"></i><span data-phase="choose">Model chooses</span><i aria-hidden="true"></i><span data-phase="update">Environment updates</span></div>
+        <label class="speed-control">Speed<select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></label>
+      </div>
+
+      <p class="playback-help"><strong>Next update</strong> advances one recorded update, so every singleton fill is visible. <strong>Previous update</strong> retraces those updates. Play advances automatically. A restoration can undo several digits together, while each new fill is shown separately. <strong>Next model action</strong> and the timeline skip the remaining updates for faster navigation.</p>
+
+      <div class="workspace">
+        <section class="board-panel panel" aria-labelledby="board-title">
+          <div class="panel-heading"><div><p class="panel-kicker">The puzzle</p><h2 id="board-title">Current state</h2></div><span id="step-pill" class="step-pill">Decision —</span></div>
+          <p id="update-progress" class="update-progress">Ready for the first model decision.</p>
+          <p class="board-hint">Small digits are candidates. Click any cell to inspect its digit probabilities. Coordinates use <strong>r</strong> for row and <strong>c</strong> for column.</p>
+          <div class="board-wrap"><div class="column-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div><div class="board-row"><div class="row-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div><div id="board" class="sudoku-board" role="group" aria-label="Sudoku grid. Select a cell to inspect its candidates and model output."></div></div></div>
+          <div class="board-legend" aria-label="Digit colors"><span><i class="legend-clue"></i>Given clue</span><span><i class="legend-model"></i>Model placement</span><span><i class="legend-environment"></i>Environment fill</span></div>
+          <div class="marker-legend" aria-label="Cell markers"><span><i class="marker-choice"></i>Next model placement</span><span><i class="marker-attention"></i>Most attention</span><span><i class="marker-inspected"></i>Inspected cell</span><span><i class="marker-restored"></i>Dead end or restored cell</span></div>
+          <div id="action-callout" class="action-callout"><span id="action-symbol" class="action-symbol" aria-hidden="true">·</span><div><span id="action-overline" class="callout-overline">At the next decision</span><h3 id="action-title">Loading the model’s next action</h3><p id="action-description">The board and model displays will stay synchronized.</p></div></div>
+          <div id="initialization-note" class="initialization-note"><p id="initialization-text"></p><button id="show-original" class="text-button" type="button" disabled>View original clues</button></div>
+        </section>
+
+        <div class="inspection-column">
+          <p id="model-state-note" class="model-state-note">Model outputs for the next action.</p>
+          <section class="attention-panel panel" aria-labelledby="attention-title"><div class="panel-heading"><div><p class="panel-kicker attention-text">Inside the model</p><h2 id="attention-title">Which cell gets attention?</h2></div><span class="small-tag">Attention</span></div>
+            <p class="panel-description">This is the same 9×9 grid. <strong>Darker teal means more attention:</strong> the model gives that cell’s information more weight when preparing its next action.</p>
+            <div class="attention-layout"><div><div id="attention-grid" class="attention-grid" role="group" aria-label="Attention weights over Sudoku cells"></div><div class="heat-scale"><span>0</span><div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span>100%</span></div></div><div class="attention-reading"><span class="metric-label">Highest attention</span><strong id="attention-cell">—</strong><span id="attention-probability" class="attention-percentage">—</span><p id="attention-candidates">Select a cell to inspect it.</p><div id="attention-difference" class="attention-difference" hidden></div><p class="special-mass">Other input markers <strong id="special-mass">—</strong><span>Start + decision</span></p></div></div>
+            <p id="attention-inspected" class="chart-caption">Click a square to inspect its attention weight.</p>
+            <p class="chart-caption">Attention measures how information is weighted. The model’s action output determines which move it makes.</p>
+            <details id="why-cell" class="mechanism-details"><summary>Explore the attention scores <span class="summary-plus" aria-hidden="true">+</span></summary><div class="mechanism-content"><p>The paper separates attention scores into contributions from candidates, cell position, and filled-cell values. Compare the two cells with the highest scores below. A larger total receives more attention. These scores can be negative.</p><div id="score-comparison" class="score-comparison"></div><p class="fine-print">These are score contributions, not percentages. A shared baseline is omitted from both cells. Contributions come from the saved weights. The rounding row accounts for numerical precision during inference.</p></div></details>
+          </section>
+
+          <section class="action-panel panel" aria-labelledby="digit-title"><div class="panel-heading"><div><p class="panel-kicker model-text">The next action</p><h2 id="digit-title">Which digit?</h2></div><span id="inspected-cell" class="small-tag">Cell —</span></div>
+            <div class="inspection-status"><p id="candidate-text">Loading candidates…</p><button id="follow-model" class="text-button" type="button" hidden>Follow model</button></div>
+            <div id="digit-bars" class="digit-bars" role="img" aria-label="Model digit probabilities for the inspected cell"></div>
+            <p id="digit-caption" class="chart-caption">For this cell, the nine bars show the model’s relative preference among digits 1–9. They sum to 100%. Pale digits are currently disallowed. The model chooses a cell and digit together.</p>
+            <div class="revert-reading"><div><span class="revert-icon" aria-hidden="true">↶</span><strong>REVERT</strong><span>Request backtracking</span></div><strong id="revert-probability">—</strong></div><div class="revert-track"><span id="revert-bar"></span></div>
+            <p id="probability-note" class="chart-caption">REVERT’s percentage is measured across all possible model actions. The digit bars are normalized within one cell, so their percentages use a different total. Neither percentage guarantees that a choice will lead to a solution.</p>
+          </section>
+        </div>
+      </div>
+
+      <section class="timeline-panel panel" aria-labelledby="timeline-title">
+        <div class="timeline-heading"><div><p class="panel-kicker">The whole search</p><h2 id="timeline-title">Follow the progress, including backtracking.</h2></div><button id="next-revert" class="secondary-button" type="button" disabled><span aria-hidden="true">↶</span> Next backtrack</button></div>
+        <div class="timeline-stats"><div><span id="stat-actions">0 / —</span><label>Model actions completed</label></div><div><span id="stat-filled">— / 81</span><label>Filled cells</label></div><div><span id="stat-reverts">0</span><label>REVERT actions</label></div><div><span id="stat-depth">0</span><label title="Purple digits placed by the model that have not been undone">Model placements kept</label></div></div>
+        <p class="axis-title">Filled cells (0–81)</p>
+        <div class="trajectory-wrap"><svg id="trajectory" viewBox="0 0 1000 90" preserveAspectRatio="none" role="img" aria-label="Number of filled cells over the recorded search"></svg><div id="timeline-cursor" class="timeline-cursor"></div></div>
+        <div class="backtrack-row"><p class="backtrack-label"><span class="backtrack-sample" aria-hidden="true"></span>Backtracks (REVERT)</p><div class="revert-markers-wrap"><svg id="revert-markers" viewBox="0 0 1000 18" preserveAspectRatio="none" role="img" aria-label="Each orange vertical mark is one REVERT action"></svg></div></div>
+        <label class="slider-label" for="step-slider">Move to a completed model action</label><input id="step-slider" type="range" min="0" max="0" value="0" step="1" disabled>
+        <div class="timeline-labels"><span>Start</span><span>Model actions completed</span><span id="timeline-end">Finish</span></div>
+        <div class="timeline-help">
+          <p><strong>Green line:</strong> filled cells after each complete model action. <strong>Each orange mark:</strong> one REVERT request to undo a failed choice. These marks show events, not probabilities. A backtrack can be followed by enough singleton fills that the green line still rises.</p>
+          <p><strong>Model actions completed</strong> counts cell–digit placements and REVERT requests. The environment’s candidate updates and singleton fills add no model actions.</p>
+          <p><strong>Model placements kept</strong> counts the purple digits still on the board. It excludes the starting clues and automatic singleton fills, and decreases when a model placement is undone.</p>
+        </div>
+      </section>
+      <div id="live-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <section class="explanation-strip" aria-label="Connecting the demo to the paper">
+      <div><span class="explanation-label model-text">Generalization</span><h3>Learn on easy puzzles. Search for longer.</h3><p>The paper evaluates a model trained on easy puzzles on harder puzzles requiring longer searches. Switch to “Long search” to follow one such run.</p></div>
+      <div><span class="explanation-label attention-text">Interpretability</span><h3>Inspect the computation behind a choice.</h3><p>The paper studies how candidate information, position, and filled-cell status shape attention, alongside digit selection and backtracking. The plots expose these quantities at each decision.</p></div>
+      <div><span class="explanation-label">Recorded model runs</span><h3>A real solve, at your pace.</h3><p>These are recorded runs of the paper’s trained model. Moving the slider replays them. The three examples illustrate the process, while the paper reports the larger evaluation.</p></div>
+    </section>
+    <details class="about-data"><summary>Training, model details, and data sources <span class="summary-plus" aria-hidden="true">+</span></summary><div><p>This demo accompanies <em>Can a One-Layer Transformer Solve Hard Sudoku? Test-Time Compute, Generalization, and Mechanistic Analysis</em>.</p><p>During training, the model imitates a classical solver that selects an empty cell with the fewest remaining candidates. This is the minimum-remaining-values (MRV) teacher. During these recorded solves, the trained model selects actions itself.</p><p>There are 730 action scores: 81 cells × 9 digits, plus REVERT. The model chooses the highest-scoring action without filtering illegal choices first. The digit bars show probabilities conditioned on the inspected cell. REVERT uses the full action distribution.</p><p>For attention, each cell is represented by an input token. Two additional tokens mark the start (BOS) and the decision position (EOS). The heatmap shows how the decision token weights the 81 cells. Their weights plus those of the two markers sum to 100%. The cell with the most attention can differ from the cell selected by the action output.</p><p id="provenance"></p><p id="source-description"></p></div></details>
+  </main>
+  <footer><span>Small model. Stateful environment. Visible decisions.</span><span>Sudoku · An interactive companion to the paper</span></footer>
+</body>
+</html>

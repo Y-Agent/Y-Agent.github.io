@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "defaultPuzzle": "backtracking",
+  "model": {
+    "name": "One-layer Sudoku Transformer",
+    "checkpoint": "L1H1model_final.pt",
+    "revision": "3ee5e46b72083fb7bedecacbca7a5d3c219fd11b",
+    "sha256": "3cd198ea17ce025db758b1456b9220ddf2076ee7e0224ec22ab463d099bb2a94",
+    "sourceUrl": "https://huggingface.co/brianshn/sudoku-sft-model",
+    "architecture": "1 layer · 1 attention head · 0.87M parameters",
+    "parameters": 871168,
+    "layers": 1,
+    "heads": 1,
+    "hiddenSize": 256,
+    "actions": 730,
+    "epochs": 1000,
+    "codeRevision": "6eaeda26bff795e143a4e14089114c40125472b0",
+    "precision": "Native CPU BF16 forward (PyTorch SDPA)",
+    "decoding": "Unmasked greedy argmax over 729 placements and REVERT",
+    "attentionMethod": "FP32 softmax of captured native BF16 EOS Q/K over all 83 tokens, without changing the inference path.",
+    "componentArithmetic": "FP64 stored-weight attention decomposition; a rounding residual records differences from native BF16 scores.",
+    "torchVersion": "2.15.0"
+  },
+  "puzzles": [
+    {
+      "id": "quick-start",
+      "title": "Quick walkthrough · 4 actions",
+      "description": "Four model decisions show how candidate updates and singleton fills complete a puzzle.",
+      "difficulty": "Easy",
+      "file": "quick-start.json",
+      "actions": 4,
+      "reverts": 0,
+      "bytes": 145223
+    },
+    {
+      "id": "backtracking",
+      "title": "Backtracking example · 60 actions",
+      "description": "Follow a failed branch, watch REVERT restore the state, and continue to a complete solution.",
+      "difficulty": "Easy",
+      "file": "backtracking.json",
+      "actions": 60,
+      "reverts": 28,
+      "bytes": 1931715
+    },
+    {
+      "id": "long-search",
+      "title": "Long search · 468 actions",
+      "description": "The same small policy repeats over hundreds of decisions, including many failed branches.",
+      "difficulty": "Hard",
+      "file": "long-search.json",
+      "actions": 468,
+      "reverts": 232,
+      "bytes": 15119478
+    }
+  ]
+}

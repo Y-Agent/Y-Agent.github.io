@@ -1,0 +1,82 @@
+[
+  {
+    "file": "loop.png",
+    "width": 2800,
+    "height": 1374,
+    "source": "arxiv_v5/main.pdf",
+    "sourceSha256": "38de24b45979b05e1dbd6b8dd127813bb4e1b3c6035c2951540c389f311f6319",
+    "transformation": "Diagram-only crop of page 4; top-origin PDF-point box (72, 76, 541, 306). Captions remain HTML text."
+  },
+  {
+    "file": "mechanism-overview.png",
+    "width": 2800,
+    "height": 878,
+    "source": "arxiv_v5/main.pdf",
+    "sourceSha256": "38de24b45979b05e1dbd6b8dd127813bb4e1b3c6035c2951540c389f311f6319",
+    "transformation": "Diagram-only crop of page 9; top-origin PDF-point box (72, 75, 544, 223). Captions remain HTML text."
+  },
+  {
+    "file": "budget.png",
+    "width": 1005,
+    "height": 990,
+    "source": "arxiv_v5/figures/generalization.pdf",
+    "sourceSha256": "c4ae40ce3f11de98a0c3a8e4c42bb91ebf3778fdb18a06bd99210eb1a5819f28",
+    "transformation": "Original plot excerpt (0, 82, 1005, 994) at 3000-pixel source width; original shared legend repeated above, scaled only to fit. No data or axes redrawn."
+  },
+  {
+    "file": "data-size.png",
+    "width": 1995,
+    "height": 1012,
+    "source": "arxiv_v5/figures/generalization.pdf",
+    "sourceSha256": "c4ae40ce3f11de98a0c3a8e4c42bb91ebf3778fdb18a06bd99210eb1a5819f28",
+    "transformation": "Original plot excerpt (1005, 82, 3000, 994) at 3000-pixel source width; original shared legend repeated above, scaled only to fit. No data or axes redrawn."
+  },
+  {
+    "file": "data-size-accuracy.png",
+    "width": 990,
+    "height": 989,
+    "source": "arxiv_v5/figures/generalization.pdf",
+    "sourceSha256": "c4ae40ce3f11de98a0c3a8e4c42bb91ebf3778fdb18a06bd99210eb1a5819f28",
+    "transformation": "Original plot excerpt (1005, 82, 1995, 994) at 3000-pixel source width; original shared legend repeated above, scaled only to fit. No data or axes redrawn."
+  },
+  {
+    "file": "data-size-solve.png",
+    "width": 1005,
+    "height": 990,
+    "source": "arxiv_v5/figures/generalization.pdf",
+    "sourceSha256": "c4ae40ce3f11de98a0c3a8e4c42bb91ebf3778fdb18a06bd99210eb1a5819f28",
+    "transformation": "Original plot excerpt (1995, 82, 3000, 994) at 3000-pixel source width; original shared legend repeated above, scaled only to fit. No data or axes redrawn."
+  },
+  {
+    "file": "attention-score.png",
+    "width": 3000,
+    "height": 802,
+    "source": "arxiv_v5/figures/attention_score_combined.pdf",
+    "sourceSha256": "914c0ace132bf6c13360f0d53fcb9f0545ebcf074445c075878f529469745569",
+    "transformation": "Full original standalone figure rendered at 3000 pixels wide. No content changes."
+  },
+  {
+    "file": "action-mechanisms.png",
+    "width": 3000,
+    "height": 1062,
+    "source": "arxiv_v5/figures/mlp_action_mechanisms.pdf",
+    "sourceSha256": "75fa1be08fbc0e109ebaf88bd8484ec50e1117ccfbbd0c17fa9dd7cfaa035883",
+    "transformation": "Full original standalone figure rendered at 3000 pixels wide. No content changes."
+  },
+  {
+    "file": "action-digit.png",
+    "width": 1750,
+    "height": 1062,
+    "source": "arxiv_v5/figures/mlp_action_mechanisms.pdf",
+    "sourceSha256": "75fa1be08fbc0e109ebaf88bd8484ec50e1117ccfbbd0c17fa9dd7cfaa035883",
+    "transformation": "Original panel crop (0, 0, 1750, 1062) at 3000-pixel source width for narrow-screen stacking. No data, axes, or labels redrawn."
+  },
+  {
+    "file": "action-revert.png",
+    "width": 1225,
+    "height": 1062,
+    "source": "arxiv_v5/figures/mlp_action_mechanisms.pdf",
+    "sourceSha256": "75fa1be08fbc0e109ebaf88bd8484ec50e1117ccfbbd0c17fa9dd7cfaa035883",
+    "transformation": "Original panel crop (1775, 0, 3000, 1062) at 3000-pixel source width for narrow-screen stacking. No data, axes, or labels redrawn."
+  }
+]
